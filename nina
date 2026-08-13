@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nina – Угадай слово</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(145deg, #fff8e7 0%, #ffe4b5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: #ffffff;
+            max-width: 750px;
+            width: 100%;
+            border-radius: 30px;
+            padding: 30px 25px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            border: 4px solid #ffb347;
+            text-align: center;
+            position: relative;
+        }
+
+        h1 { font-size: 2.5rem; color: #d2691e; margin-bottom: 5px; text-shadow: 2px 2px 0 #ffe0b3; letter-spacing: 1px; }
+        .shop-icon { font-size: 3.5rem; margin-bottom: 5px; }
+
+        .rubles-bar {
+            background: #fef3e2; border-radius: 20px; padding: 10px 20px; margin: 10px auto;
+            font-size: 1.8rem; font-weight: bold; color: #d35400; display: inline-block;
+            border: 2px solid #ffa07a; min-width: 180px;
+        }
+        .rubles-bar span { color: #c0392b; background: #fff; padding: 5px 15px; border-radius: 15px; margin-left: 10px; }
+
+        .menu-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin: 15px 0; }
+
+        .scores {
+            display: flex; justify-content: space-around; background: #fef3e2; border-radius: 20px;
+            padding: 15px; margin: 20px 0; font-size: 1.5rem; font-weight: bold; border: 2px dashed #ffa07a;
+        }
+        .score-item { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+        .score-label { font-size: 1.2rem; color: #555; }
+        .score-value { font-size: 2.2rem; color: #c0392b; background: #fff; padding: 5px 20px; border-radius: 15px; min-width: 70px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+
+        .word-card { background: #fffaf0; border-radius: 25px; padding: 25px 20px; margin: 20px 0; border: 3px solid #f0c27b; }
+        .hint { font-size: 1.8rem; line-height: 1.4; color: #2c3e50; margin-bottom: 20px; min-height: 80px; display: flex; align-items: center; justify-content: center; padding: 10px; background: #fef9f0; border-radius: 15px; }
+        .word-display { font-size: 3.2rem; letter-spacing: 0.3em; font-weight: bold; color: #e67e22; margin: 15px 0; min-height: 70px; word-break: break-all; text-transform: uppercase; }
+
+        .input-area { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin: 20px 0; }
+        input {
+            font-size: 2rem; padding: 15px 20px; border: 3px solid #f39c12; border-radius: 20px;
+            width: 100%; max-width: 400px; text-align: center; outline: none; background: #fffef9;
+            color: #2c3e50; font-weight: bold; text-transform: uppercase; letter-spacing: 2px;
+        }
+        input:focus { border-color: #e67e22; box-shadow: 0 0 15px rgba(230, 126, 34, 0.4); }
+
+        .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; margin: 20px 0; }
+        button {
+            font-size: 1.8rem; padding: 15px 30px; border: none; border-radius: 25px; cursor: pointer;
+            font-weight: bold; transition: all 0.2s; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+            letter-spacing: 1px; min-width: 180px;
+        }
+        button:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.2); }
+
+        .btn-check { background: #27ae60; color: white; }
+        .btn-hint { background: #f39c12; color: white; }
+        .btn-shop { background: #8e44ad; color: white; }
+        .btn-next { background: #3498db; color: white; }
+        .btn-restart { background: #e74c3c; color: white; font-size: 1.5rem; padding: 12px 25px; margin-top: 10px; }
+        .btn-menu { background: #16a085; color: white; font-size: 1.5rem; padding: 12px 25px; margin-top: 10px; }
+
+        .message { font-size: 1.6rem; margin: 15px 0; padding: 15px; border-radius: 15px; min-height: 60px; background: #fcf3e4; color: #2c3e50; font-weight: bold; }
+        .opponent-result { font-size: 1.4rem; color: #7f8c8d; margin: 10px 0; font-style: italic; }
+        .round-info { font-size: 1.4rem; color: #d35400; margin-bottom: 10px; font-weight: bold; }
+        .timer { font-size: 2rem; color: #e74c3c; font-weight: bold; margin: 10px 0; min-height: 40px; }
+
+        .hidden { display: none !important; }
+
+        /* Главное меню */
+        .main-menu { display: flex; flex-direction: column; align-items: center; gap: 25px; padding: 20px 0; }
+        .main-menu h1 { font-size: 3rem; }
+        .main-menu .btn { font-size: 2.2rem; padding: 20px 40px; min-width: 300px; }
+        .user-info { font-size: 1.6rem; color: #555; background: #fef3e2; padding: 10px 20px; border-radius: 20px; border: 2px solid #ffa07a; }
+
+        /* Регистрация */
+        .register-screen { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 30px 0; }
+        .register-screen h1 { font-size: 2.8rem; }
+        .register-screen input { max-width: 350px; }
+        .register-screen .btn { font-size: 2rem; padding: 15px 35px; min-width: 250px; }
+
+        /* Модальные окна */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center; z-index: 1000;
+        }
+        .modal-content {
+            background: #fffaf0; border-radius: 25px; padding: 25px; max-width: 600px; width: 90%;
+            border: 4px solid #8e44ad; box-shadow: 0 10px 30px rgba(0,0,0,0.3); position: relative;
+        }
+        .close-shop { position: absolute; top: 10px; right: 20px; font-size: 3rem; cursor: pointer; color: #e74c3c; font-weight: bold; z-index: 10; line-height: 1; padding: 5px; }
+        .modal-content h2 { font-size: 2.5rem; color: #8e44ad; margin-bottom: 10px; }
+        .modal-content p { font-size: 1.8rem; margin: 10px 0; }
+
+        .shop-items { display: flex; flex-direction: column; gap: 15px; margin: 20px 0; }
+        .shop-item { display: flex; justify-content: space-between; align-items: center; background: #fef3e2; border-radius: 15px; padding: 15px; font-size: 1.4rem; border: 2px solid #f0c27b; flex-wrap: wrap; gap: 10px; }
+        .shop-item span:first-child { font-weight: bold; color: #2c3e50; flex: 1; min-width: 200px; }
+        .shop-item .price { color: #c0392b; font-weight: bold; white-space: nowrap; }
+        .buy-btn { background: #27ae60; color: white; font-size: 1.3rem; padding: 8px 20px; border-radius: 15px; min-width: auto; box-shadow: 0 4px 0 #1e8449; }
+        .buy-btn:disabled { background: #95a5a6; box-shadow: 0 4px 0 #7f8c8d; cursor: not-allowed; }
+
+        /* Таблица лидеров */
+        .leaders-table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 1.3rem; }
+        .leaders-table th, .leaders-table td { padding: 10px; border-bottom: 1px solid #f0c27b; text-align: center; }
+        .leaders-table th { background: #fef3e2; color: #d35400; font-size: 1.4rem; }
+        .leaders-table tr:hover { background: #fef9f0; }
+
+        @media (max-width: 500px) {
+            h1 { font-size: 2rem; }
+            .hint { font-size: 1.3rem; }
+            .word-display { font-size: 2.2rem; letter-spacing: 0.2em; }
+            input { font-size: 1.4rem; }
+            button { font-size: 1.4rem; min-width: 120px; padding: 10px 15px; }
+            .scores { font-size: 1.1rem; }
+            .score-value { font-size: 1.6rem; }
+            .modal-content { padding: 15px; }
+            .shop-item { font-size: 1.2rem; }
+            .buy-btn { font-size: 1.1rem; }
+            .main-menu .btn { font-size: 1.8rem; min-width: 250px; padding: 15px 30px; }
+            .timer { font-size: 1.5rem; }
+            .user-info { font-size: 1.4rem; }
+            .leaders-table { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Экран регистрации -->
+        <div id="registerScreen" class="register-screen hidden">
+            <div class="shop-icon">🛒</div>
+            <h1>NINA</h1>
+            <p style="font-size:1.8rem; color:#555;">Введите ваше имя, чтобы начать игру</p>
+            <input type="text" id="registerName" placeholder="Ваше имя" autocomplete="off">
+            <button class="btn btn-check" id="registerBtn">✔️ Начать игру</button>
+        </div>
+
+        <!-- Главное меню -->
+        <div id="mainMenu" class="main-menu hidden">
+            <div class="shop-icon">🛒</div>
+            <h1>NINA</h1>
+            <div class="user-info">👤 <span id="userNameDisplay"></span> | 💰 <span id="menuRubles">0</span> ₽</div>
+            <button class="btn btn-check" id="playBtn">▶️ Играть</button>
+            <button class="btn btn-shop" id="menuShopBtn">🛍️ Магазин</button>
+            <button class="btn btn-menu" id="leadersBtn">🏆 Лидеры</button>
+            <button class="btn btn-menu" id="changeUserBtn">🚪 Сменить имя</button>
+            <p style="font-size:1.4rem; color:#7f8c8d; max-width:500px; margin-top:10px;">
+                Угадывайте слова, зарабатывайте рубли и соревнуйтесь с реальными игроками!
+            </p>
+        </div>
+
+        <!-- Игровой экран -->
+        <div id="gameScreen" class="hidden">
+            <div class="shop-icon">🛒</div>
+            <h1>NINA</h1>
+            <div class="rubles-bar">💰 Ваши рубли: <span id="rubles">0</span></div>
+
+            <div class="menu-buttons">
+                <button class="btn-shop" id="openShopBtn">🛍️ Магазин</button>
+                <button class="btn-menu" id="toMenuBtn">🏠 В меню</button>
+            </div>
+
+            <div class="round-info" id="roundInfo">Слово 1 из 5</div>
+
+            <div class="scores">
+                <div class="score-item">
+                    <span class="score-label" id="playerLabel">👤 Вы</span>
+                    <span class="score-value" id="playerScore">0</span>
+                </div>
+                <div class="score-item">
+                    <span class="score-label" id="opponentLabel">🌐 Соперник</span>
+                    <span class="score-value" id="opponentScore">0</span>
+                </div>
+            </div>
+
+            <div class="word-card">
+                <div class="hint" id="hintText">Подсказка появится здесь</div>
+                <div class="word-display" id="wordDisplay">******</div>
+                <div class="timer" id="timer"></div>
+            </div>
+
+            <div class="input-area">
+                <input type="text" id="guessInput" placeholder="Введите слово" autocomplete="off">
+            </div>
+
+            <div class="buttons">
+                <button class="btn-check" id="checkBtn">✅ Проверить</button>
+                <button class="btn-hint" id="hintBtn">💡 Бесплатная подсказка</button>
+                <button class="btn-next hidden" id="nextBtn">➡️ Следующее слово</button>
+            </div>
+
+            <div class="message" id="message">Введите слово и нажмите "Проверить"</div>
+            <div class="opponent-result" id="opponentResult"></div>
+
+            <button class="btn-restart hidden" id="restartBtn">🔄 Начать заново</button>
+        </div>
+    </div>
+
+    <!-- Модальное окно магазина -->
+    <div id="shopModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-shop" onclick="document.getElementById('shopModal').classList.add('hidden')">&times;</span>
+            <h2>🛍️ Магазин бонусов</h2>
+            <p>Ваши рубли: <span id="rublesInShop">0</span> ₽</p>
+            <div class="shop-items">
+                <div class="shop-item">
+                    <span>💡 Подсказка (открыть букву)</span>
+                    <span class="price">50 ₽</span>
+                    <button class="buy-btn" data-item="hint">Купить</button>
+                </div>
+                <div class="shop-item">
+                    <span>🛡️ Защита от соперника</span>
+                    <span class="price">100 ₽</span>
+                    <button class="buy-btn" data-item="protection">Купить</button>
+                </div>
+                <div class="shop-item">
+                    <span>🔄 Дополнительная попытка</span>
+                    <span class="price">200 ₽</span>
+                    <button class="buy-btn" data-item="extraAttempt">Купить</button>
+                </div>
+                <div class="shop-item">
+                    <span>🔓 Открыть всё слово</span>
+                    <span class="price">500 ₽</span>
+                    <button class="buy-btn" data-item="revealAll">Купить</button>
+                </div>
+                <div class="shop-item">
+                    <span>⭐ Двойные очки (следующий раунд)</span>
+                    <span class="price">1000 ₽</span>
+                    <button class="buy-btn" data-item="doublePoints">Купить</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно лидеров -->
+    <div id="leadersModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-shop" onclick="document.getElementById('leadersModal').classList.add('hidden')">&times;</span>
+            <h2>🏆 Таблица лидеров</h2>
+            <table class="leaders-table" id="leadersTable">
+                <thead>
+                    <tr><th>Место</th><th>Имя</th><th>Очки</th><th>Рубли</th></tr>
+                </thead>
+                <tbody id="leadersBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ====== ДАННЫЕ ======
+            const words = [
+                { word: "МОЛОКО", hint: "Белый напиток, который даёт корова. Его любят дети." },
+                { word: "ХЛЕБ", hint: "Его пекут из муки, бывает чёрный и белый. Всему голова." },
+                { word: "КАССА", hint: "За ней сидит кассир и пробивает товары. Там платят деньги." },
+                { word: "ТЕЛЕЖКА", hint: "На ней возят продукты в магазине. У неё колёсики." },
+                { word: "СЫР", hint: "Продукт из молока, бывает твёрдый и мягкий. Любит мышка." },
+                { word: "КОЛБАСА", hint: "Мясной продукт, бывает варёная и копчёная. Кладут на бутерброд." },
+                { word: "ЯЙЦА", hint: "Их несут куры. Продают в упаковке по 10 штук." },
+                { word: "МАСЛО", hint: "Его делают из сливок, мажут на хлеб. Бывает сливочное." },
+                { word: "САХАР", hint: "Белый сладкий порошок. Добавляют в чай и в выпечку." },
+                { word: "МУКА", hint: "Из неё пекут блины, пироги и хлеб. Белая и сыпучая." }
+            ];
+
+            const opponentNames = [
+                "Анна", "Пётр", "Мария", "Иван", "Ольга", 
+                "Сергей", "Наталья", "Дмитрий", "Екатерина", "Алексей",
+                "Татьяна", "Михаил", "Людмила", "Владимир", "Юлия"
+            ];
+
+            function shuffleArray(arr) {
+                const copy = [...arr];
+                for (let i = copy.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copy[i], copy[j]] = [copy[j], copy[i]];
+                }
+                return copy;
+            }
+
+            // ====== СОСТОЯНИЕ ======
+            let gameWords = [];
+            let currentIndex = 0;
+            let playerScore = 0;
+            let opponentScore = 0;
+            let hintUsed = false;
+            let roundActive = true;
+            let revealedLetters = 0;
+            let rubles = parseInt(localStorage.getItem('gameRubles')) || 0;
+            let userName = localStorage.getItem('gameUserName') || '';
+            let currentOpponentName = '';
+            let timerInterval = null;
+            let timeLeft = 0;
+            let opponentProtected = false;
+            let extraAttempt = false;
+            let doublePointsActive = false;
+
+            // Лидеры
+            let leaders = JSON.parse(localStorage.getItem('gameLeaders')) || null;
+            if (!leaders) {
+                leaders = [];
+                for (let i = 0; i < 10; i++) {
+                    leaders.push({
+                        name: opponentNames[Math.floor(Math.random() * opponentNames.length)],
+                        score: Math.floor(Math.random() * 50) + 10,
+                        rubles: Math.floor(Math.random() * 5000) + 1000
+                    });
+                }
+                leaders.sort((a, b) => b.score - a.score);
+                localStorage.setItem('gameLeaders', JSON.stringify(leaders));
+            }
+
+            // ====== DOM ======
+            const registerScreen = document.getElementById('registerScreen');
+            const mainMenu = document.getElementById('mainMenu');
+            const gameScreen = document.getElementById('gameScreen');
+            const registerName = document.getElementById('registerName');
+            const registerBtn = document.getElementById('registerBtn');
+            const userNameDisplay = document.getElementById('userNameDisplay');
+            const menuRubles = document.getElementById('menuRubles');
+            const playBtn = document.getElementById('playBtn');
+            const menuShopBtn = document.getElementById('menuShopBtn');
+            const leadersBtn = document.getElementById('leadersBtn');
+            const changeUserBtn = document.getElementById('changeUserBtn');
+            const openShopBtn = document.getElementById('openShopBtn');
+            const toMenuBtn = document.getElementById('toMenuBtn');
+            const roundInfo = document.getElementById('roundInfo');
+            const playerScoreEl = document.getElementById('playerScore');
+            const opponentScoreEl = document.getElementById('opponentScore');
+            const playerLabel = document.getElementById('playerLabel');
+            const opponentLabel = document.getElementById('opponentLabel');
+            const rublesEl = document.getElementById('rubles');
+            const rublesInShopEl = document.getElementById('rublesInShop');
+            const hintText = document.getElementById('hintText');
+            const wordDisplay = document.getElementById('wordDisplay');
+            const timerEl = document.getElementById('timer');
+            const guessInput = document.getElementById('guessInput');
+            const checkBtn = document.getElementById('checkBtn');
+            const hintBtn = document.getElementById('hintBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const messageEl = document.getElementById('message');
+            const opponentResultEl = document.getElementById('opponentResult');
+            const restartBtn = document.getElementById('restartBtn');
+            const shopModal = document.getElementById('shopModal');
+            const leadersModal = document.getElementById('leadersModal');
+            const leadersBody = document.getElementById('leadersBody');
+            const buyButtons = document.querySelectorAll('.buy-btn');
+
+            // ====== ФУНКЦИИ ======
+            function saveProgress() {
+                localStorage.setItem('gameRubles', rubles);
+                localStorage.setItem('gameUserName', userName);
+                localStorage.setItem('gameLeaders', JSON.stringify(leaders));
+            }
+
+            function updateRublesDisplay() {
+                rublesEl.textContent = rubles;
+                rublesInShopEl.textContent = rubles;
+                menuRubles.textContent = rubles;
+                buyButtons.forEach(btn => {
+                    const item = btn.dataset.item;
+                    let price = 0;
+                    switch(item) {
+                        case 'hint': price = 50; break;
+                        case 'protection': price = 100; break;
+                        case 'extraAttempt': price = 200; break;
+                        case 'revealAll': price = 500; break;
+                        case 'doublePoints': price = 1000; break;
+                    }
+                    btn.disabled = rubles < price;
+                });
+            }
+
+            function updateWordDisplay() {
+                if (!gameWords[currentIndex]) return;
+                const word = gameWords[currentIndex].word;
+                let display = '';
+                for (let i = 0; i < word.length; i++) {
+                    if (i < revealedLetters) {
+                        display += word[i];
+                    } else {
+                        display += '*';
+                    }
+                }
+                wordDisplay.textContent = display.split('').join(' ');
+            }
+
+            function clearTimer() {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                timerEl.textContent = '';
+            }
+
+            function startTimer(seconds, onTimeout) {
+                clearTimer();
+                timeLeft = seconds;
+                timerEl.textContent = `⏳ Осталось: ${timeLeft} сек`;
+                timerInterval = setInterval(() => {
+                    timeLeft--;
+                    if (timeLeft <= 0) {
+                        clearTimer();
+                        onTimeout();
+                    } else {
+                        timerEl.textContent = `⏳ Осталось: ${timeLeft} сек`;
+                    }
+                }, 1000);
+            }
+
+            function pickOpponent() {
+                if (Math.random() < 0.7) {
+                    const available = opponentNames.filter(name => name !== userName);
+                    if (available.length > 0) {
+                        currentOpponentName = available[Math.floor(Math.random() * available.length)];
+                        opponentLabel.textContent = `🌐 ${currentOpponentName}`;
+                        return true;
+                    }
+                }
+                currentOpponentName = '';
+                opponentLabel.textContent = '🌐 Соперник';
+                return false;
+            }
+
+            function updateLeaders() {
+                // Добавляем текущего игрока в таблицу лидеров
+                const existingIndex = leaders.findIndex(l => l.name === userName);
+                const playerRecord = {
+                    name: userName,
+                    score: playerScore,
+                    rubles: rubles
+                };
+                if (existingIndex >= 0) {
+                    // Обновляем, если результат лучше
+                    if (playerScore > leaders[existingIndex].score) {
+                        leaders[existingIndex] = playerRecord;
+                    }
+                } else {
+                    leaders.push(playerRecord);
+                }
+                // Сортировка по очкам (по убыванию)
+                leaders.sort((a, b) => b.score - a.score || b.rubles - a.rubles);
+                // Оставляем топ-10
+                leaders = leaders.slice(0, 10);
+                saveProgress();
+            }
+
+            function renderLeadersTable() {
+                leadersBody.innerHTML = '';
+                leaders.forEach((leader, index) => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${index + 1}</td>
+                        <td>${leader.name}</td>
+                        <td>${leader.score}</td>
+                        <td>${leader.rubles}</td>
+                    `;
+                    leadersBody.appendChild(tr);
+                });
+            }
+
+            function showRound() {
+                if (!gameWords[currentIndex]) return;
+                const current = gameWords[currentIndex];
+                hintText.textContent = current.hint;
+                revealedLetters = 0;
+                hintUsed = false;
+                roundActive = true;
+                opponentProtected = false;
+                extraAttempt = false;
+                doublePointsActive = false;
+                updateWordDisplay();
+                guessInput.value = '';
+                guessInput.disabled = false;
+                checkBtn.disabled = false;
+                hintBtn.disabled = false;
+                nextBtn.classList.add('hidden');
+                opponentResultEl.textContent = '';
+                clearTimer();
+
+                rubles += 50;
+                saveProgress();
+                updateRublesDisplay();
+                messageEl.textContent = '💰 Вы получили 50 рублей за участие в раунде.';
+
+                const hasOpponent = pickOpponent();
+                if (hasOpponent) {
+                    messageEl.textContent += ` Ваш соперник: ${currentOpponentName}. У вас 10 секунд на ответ!`;
+                    startTimer(10, opponentWinsRound);
+                } else {
+                    messageEl.textContent += ' Нет игроков в сети. Вы играете в одиночку.';
+                }
+
+                playerLabel.textContent = `👤 ${userName}`;
+                roundInfo.textContent = `Слово ${currentIndex + 1} из ${gameWords.length}`;
+                guessInput.focus();
+            }
+
+            function opponentWinsRound() {
+                if (!roundActive) return;
+                roundActive = false;
+                guessInput.disabled = true;
+                checkBtn.disabled = true;
+                hintBtn.disabled = true;
+                clearTimer();
+                nextBtn.classList.remove('hidden');
+
+                const opponentGuessed = Math.random() < 0.85;
+                if (opponentGuessed) {
+                    opponentScore += 1;
+                    opponentScoreEl.textContent = opponentScore;
+                    opponentResultEl.textContent = `🌐 ${currentOpponentName} успел ответить и угадал слово! Он получает очко.`;
+                } else {
+                    opponentResultEl.textContent = `🌐 ${currentOpponentName} не успел ответить правильно.`;
+                }
+                messageEl.textContent = '⏰ Время вышло! Раунд завершён.';
+                updateRublesDisplay();
+            }
+
+            function endRound(isCorrect) {
+                if (!roundActive) return;
+                roundActive = false;
+                guessInput.disabled = true;
+                checkBtn.disabled = true;
+                hintBtn.disabled = true;
+                clearTimer();
+                nextBtn.classList.remove('hidden');
+
+                const word = gameWords[currentIndex].word;
+                let pointsEarned = 0;
+                let rublesEarned = 0;
+
+                if (isCorrect) {
+                    pointsEarned = hintUsed ? 1 : 2;
+                    if (doublePointsActive) pointsEarned *= 2;
+                    rublesEarned = hintUsed ? 100 : 200;
+                    if (doublePointsActive) rublesEarned *= 2;
+                    playerScore += pointsEarned;
+                    rubles += rublesEarned;
+                    saveProgress();
+                    messageEl.textContent = `🎉 Правильно! Вы угадали "${word}". +${pointsEarned} очк. и +${rublesEarned} руб.`;
+                    revealedLetters = word.length;
+                    updateWordDisplay();
+                    opponentResultEl.textContent = `🌐 ${currentOpponentName ? currentOpponentName + ' не успел ответить.' : ''}`;
+                } else {
+                    messageEl.textContent = `😔 Неправильно. Вы не угадали слово "${word}".`;
+                    revealedLetters = word.length;
+                    updateWordDisplay();
+                    if (currentOpponentName) {
+                        const opponentGuessed = Math.random() < 0.85;
+                        if (opponentGuessed) {
+                            opponentScore += 1;
+                            opponentResultEl.textContent = `🌐 ${currentOpponentName} угадал слово и получает очко.`;
+                        } else {
+                            opponentResultEl.textContent = `🌐 ${currentOpponentName} тоже не угадал.`;
+                        }
+                    } else {
+                        opponentResultEl.textContent = '';
+                    }
+                }
+
+                playerScoreEl.textContent = playerScore;
+                opponentScoreEl.textContent = opponentScore;
+                doublePointsActive = false;
+                updateRublesDisplay();
+
+                if (currentIndex === gameWords.length - 1) {
+                    nextBtn.classList.add('hidden');
+                    restartBtn.classList.remove('hidden');
+                    if (playerScore > opponentScore) {
+                        messageEl.textContent = '🏆 ПОБЕДА! Вы выиграли!';
+                    } else if (playerScore < opponentScore) {
+                        messageEl.textContent = '😢 Соперник победил. Попробуйте ещё раз!';
+                    } else {
+                        messageEl.textContent = '🤝 Ничья! Отличная игра!';
+                    }
+                    // Обновляем таблицу лидеров
+                    updateLeaders();
+                    renderLeadersTable();
+                }
+            }
+
+            function startNewGame() {
+                gameWords = shuffleArray(words).slice(0, 5);
+                currentIndex = 0;
+                playerScore = 0;
+                opponentScore = 0;
+                playerScoreEl.textContent = playerScore;
+                opponentScoreEl.textContent = opponentScore;
+                restartBtn.classList.add('hidden');
+                doublePointsActive = false;
+                showRound();
+            }
+
+            // ====== ОБРАБОТЧИКИ ======
+            // Регистрация
+            registerBtn.addEventListener('click', () => {
+                const name = registerName.value.trim();
+                if (name === '') {
+                    alert('Пожалуйста, введите имя!');
+                    return;
+                }
+                userName = name;
+                saveProgress();
+                registerScreen.classList.add('hidden');
+                mainMenu.classList.remove('hidden');
+                userNameDisplay.textContent = userName;
+                updateRublesDisplay();
+            });
+
+            registerName.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') registerBtn.click();
+            });
+
+            // Главное меню
+            playBtn.addEventListener('click', () => {
+                mainMenu.classList.add('hidden');
+                gameScreen.classList.remove('hidden');
+                startNewGame();
+            });
+
+            menuShopBtn.addEventListener('click', () => {
+                updateRublesDisplay();
+                shopModal.classList.remove('hidden');
+            });
+
+            leadersBtn.addEventListener('click', () => {
+                renderLeadersTable();
+                leadersModal.classList.remove('hidden');
+            });
+
+            changeUserBtn.addEventListener('click', () => {
+                userName = '';
+                localStorage.removeItem('gameUserName');
+                mainMenu.classList.add('hidden');
+                registerScreen.classList.remove('hidden');
+                registerName.value = '';
+                registerName.focus();
+            });
+
+            toMenuBtn.addEventListener('click', () => {
+                gameScreen.classList.add('hidden');
+                mainMenu.classList.remove('hidden');
+                clearTimer();
+                updateRublesDisplay();
+            });
+
+            openShopBtn.addEventListener('click', () => {
+                updateRublesDisplay();
+                shopModal.classList.remove('hidden');
+            });
+
+            // Закрытие модальных окон
+            shopModal.addEventListener('click', (e) => {
+                if (e.target === shopModal) shopModal.classList.add('hidden');
+            });
+            leadersModal.addEventListener('click', (e) => {
+                if (e.target === leadersModal) leadersModal.classList.add('hidden');
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    if (!shopModal.classList.contains('hidden')) shopModal.classList.add('hidden');
+                    if (!leadersModal.classList.contains('hidden')) leadersModal.classList.add('hidden');
+                }
+            });
+
+            // Покупка бонусов
+            buyButtons.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const item = this.dataset.item;
+                    if (!roundActive) {
+                        messageEl.textContent = 'Сейчас нет активного раунда, покупка недоступна.';
+                        shopModal.classList.add('hidden');
+                        return;
+                    }
+
+                    switch(item) {
+                        case 'hint':
+                            if (rubles >= 50) {
+                                const word = gameWords[currentIndex].word;
+                                if (revealedLetters < word.length) {
+                                    rubles -= 50;
+                                    revealedLetters++;
+                                    updateWordDisplay();
+                                    messageEl.textContent = '✅ Куплена подсказка! Открыта ещё одна буква.';
+                                } else {
+                                    messageEl.textContent = 'Все буквы уже открыты.';
+                                }
+                            } else {
+                                messageEl.textContent = 'Недостаточно рублей.';
+                            }
+                            break;
+                        case 'protection':
+                            if (rubles >= 100) {
+                                if (!opponentProtected) {
+                                    rubles -= 100;
+                                    opponentProtected = true;
+                                    messageEl.textContent = '🛡️ Защита активирована! Соперник не получит очко в этом раунде.';
+                                } else {
+                                    messageEl.textContent = 'Защита уже активна.';
+                                }
+                            } else {
+                                messageEl.textContent = 'Недостаточно рублей.';
+                            }
+                            break;
+                        case 'extraAttempt':
+                            if (rubles >= 200) {
+                                if (!extraAttempt) {
+                                    rubles -= 200;
+                                    extraAttempt = true;
+                                    messageEl.textContent = '🔄 Дополнительная попытка куплена! Один неверный ответ не завершит раунд.';
+                                } else {
+                                    messageEl.textContent = 'Дополнительная попытка уже активна.';
+                                }
+                            } else {
+                                messageEl.textContent = 'Недостаточно рублей.';
+                            }
+                            break;
+                        case 'revealAll':
+                            if (rubles >= 500) {
+                                const word = gameWords[currentIndex].word;
+                                if (revealedLetters < word.length) {
+                                    rubles -= 500;
+                                    revealedLetters = word.length;
+                                    updateWordDisplay();
+                                    messageEl.textContent = '🔓 Слово открыто! Теперь вы можете его ввести.';
+                                } else {
+                                    messageEl.textContent = 'Слово уже полностью открыто.';
+                                }
+                            } else {
+                                messageEl.textContent = 'Недостаточно рублей.';
+                            }
+                            break;
+                        case 'doublePoints':
+                            if (rubles >= 1000) {
+                                if (!doublePointsActive) {
+                                    rubles -= 1000;
+                                    doublePointsActive = true;
+                                    messageEl.textContent = '⭐ Двойные очки активированы на текущий раунд!';
+                                } else {
+                                    messageEl.textContent = 'Двойные очки уже активны.';
+                                }
+                            } else {
+                                messageEl.textContent = 'Недостаточно рублей.';
+                            }
+                            break;
+                    }
+                    saveProgress();
+                    updateRublesDisplay();
+                    shopModal.classList.add('hidden');
+                    guessInput.focus();
+                });
+            });
+
+            // Кнопка "Проверить"
+            checkBtn.addEventListener('click', () => {
+                if (!roundActive) return;
+                const guess = guessInput.value.trim().toUpperCase();
+                if (guess === '') {
+                    messageEl.textContent = 'Пожалуйста, введите слово!';
+                    return;
+                }
+                const correctWord = gameWords[currentIndex].word;
+                if (guess === correctWord) {
+                    endRound(true);
+                } else {
+                    if (extraAttempt) {
+                        extraAttempt = false;
+                        messageEl.textContent = '❌ Неправильно, но у вас есть дополнительная попытка! Попробуйте ещё раз.';
+                        guessInput.value = '';
+                        guessInput.focus();
+                    } else {
+                        endRound(false);
+                    }
+                }
+            });
+
+            // Бесплатная подсказка
+            hintBtn.addEventListener('click', () => {
+                if (!roundActive) return;
+                if (hintUsed) {
+                    messageEl.textContent = 'Бесплатная подсказка уже использована!';
+                    return;
+                }
+                const word = gameWords[currentIndex].word;
+                if (revealedLetters < word.length) {
+                    revealedLetters++;
+                    hintUsed = true;
+                    updateWordDisplay();
+                    messageEl.textContent = 'Открыта первая буква. Подсказка использована.';
+                } else {
+                    messageEl.textContent = 'Все буквы уже открыты!';
+                }
+                updateRublesDisplay();
+            });
+
+            // Следующее слово
+            nextBtn.addEventListener('click', () => {
+                if (currentIndex < gameWords.length - 1) {
+                    currentIndex++;
+                    showRound();
+                }
+            });
+
+            // Начать заново
+            restartBtn.addEventListener('click', startNewGame);
+
+            // Ввод по Enter
+            guessInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    checkBtn.click();
+                }
+            });
+
+            // ====== ИНИЦИАЛИЗАЦИЯ ======
+            function init() {
+                if (userName) {
+                    registerScreen.classList.add('hidden');
+                    mainMenu.classList.remove('hidden');
+                    userNameDisplay.textContent = userName;
+                    updateRublesDisplay();
+                } else {
+                    registerScreen.classList.remove('hidden');
+                    mainMenu.classList.add('hidden');
+                }
+                gameScreen.classList.add('hidden');
+                shopModal.classList.add('hidden');
+                leadersModal.classList.add('hidden');
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>
